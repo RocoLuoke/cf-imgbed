@@ -70,4 +70,4 @@ No secrets in this repo: passphrases and tokens are stored only as salted hashes
 
 ## License
 
-MIT © 2026 GingSeok — see [LICENSE](LICENSE).
+MIT © 2026 GingSoek — see [LICENSE](LICENSE).
