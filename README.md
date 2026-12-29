@@ -4,6 +4,37 @@
 
 A single-user, self-hosted image host on Cloudflare Pages + R2 + D1. Passphrase-gated, ad-free, no public uploads. Vanilla JS/CSS frontend; the backend is a single `_worker.js` (Pages Advanced Mode) built by concatenating the 8 modules in `src/`.
 
+![ImgBed gallery with fictional demo data](docs/demo.svg)
+
+*Gallery layout with fictional demo data. 图库布局，虚构演示数据。*
+
+## 目录 / Table of Contents
+
+- [功能 / Features](#功能--features)
+- [架构 / Architecture](#架构--architecture)
+- [部署 / Deployment](#部署--deployment)
+- [配置 / Configuration](#配置--configuration)
+- [API](#api)
+- [安全说明 / Security](#安全说明--security)
+- [故障排查 / Troubleshooting](#故障排查--troubleshooting)
+- [已知限制 / Limitations](#已知限制--limitations)
+- [运维 / Operations](docs/OPERATIONS.md)
+- [License](#license)
+
+## 架构 / Architecture
+
+```
+Browser ──► Cloudflare Pages (_worker.js, Advanced Mode)
+              ├─ R2 bucket  (image bytes + thumbnails)
+              └─ D1 database (metadata, passphrase/token hashes)
+```
+
+前端原生 JavaScript/CSS 无框架；后端由 `src/` 8 个模块经
+`node build.mjs` 拼接为单文件 `_worker.js`。表结构首次访问自动创建。
+Vanilla JS/CSS frontend; the backend is the 8 modules in `src/`
+concatenated by `node build.mjs` into a single `_worker.js`.
+Tables auto-create on first visit.
+
 ## 功能 / Features
 
 - **口令门 / Passphrase gate**：首次访问设置口令（≥6 位），PBKDF2-SHA256 10 万轮加盐存 D1，服务端校验；HttpOnly+Secure 30 天会话 Cookie；连续失败 10 次锁定 10 分钟。未登录的上传/列表/删除接口一律 401。
@@ -36,6 +67,22 @@ Prerequisites: a Cloudflare account. Replace every `<...>` placeholder with your
 6. **自定义域名（可选）/ Custom domain (optional)**：Pages 项目 → Custom domains → 添加 `<your-domain>` 并按提示配 DNS。
 7. **首次访问 / First visit**：打开站点，设置你的口令（至少 6 位，建议用记得住的长口令）。之后凭口令登录。
 
+## 配置 / Configuration
+
+| 绑定/设置 Binding | 说明 Description |
+|---|---|
+| R2 bucket `img_r2` | 图片与缩略图存储 / image + thumbnail storage |
+| D1 database `img_d1` | 元数据、口令与令牌哈希 / metadata, passphrase & token hashes |
+| Build command | `mkdir -p assets && cp assets-opt/*.webp assets/` |
+| Build output | `/`（仓库根目录 / repo root） |
+
+口令首次访问时设置（≥6 位），只以盐+哈希存 D1；API 令牌在管理视图
+生成，明文只显示一次。仓库根目录不要放 `wrangler.toml`，以免顶掉
+控制台绑定。Passphrase is set on first visit and stored only as a
+salted hash; API tokens are created in the admin view and shown once.
+Do not add `wrangler.toml` at the repo root; it can override console
+bindings.
+
 ## API
 
 在管理视图生成令牌后（名称要能区分用途，如 `my-blog`）：
@@ -61,6 +108,21 @@ curl "https://<your-domain>/api/list?page=1" \
 - 请勿把真实口令、令牌、Cloudflare API Token 提交进仓库；部署凭据只放在 Cloudflare 控制台与本地环境里。
 
 No secrets in this repo: passphrases and tokens are stored only as salted hashes in D1 and verified server-side. Write/list endpoints return 401 when unauthenticated. Direct URLs use unguessable random names and stop working after soft-delete. Never commit real credentials.
+
+## 故障排查 / Troubleshooting
+
+- **部署后打开是空白/404**：确认构建输出目录为 `/`、`_worker.js`
+  在仓库根目录，R2/D1 绑定在 production 与 preview 都已绑。
+  Blank page/404: check output directory `/`, root `_worker.js`,
+  and bindings on both production and preview.
+- **上传返回 401**：未登录或令牌权限不足（upload/list/delete 分级）；
+  重新登录或换对应权限令牌。401 on upload: log in again or use a
+  token with the right scope.
+- **改了 src/ 没生效**：先本地 `node build.mjs` 重新生成
+  `_worker.js` 再推送；`node build.mjs --check` 可校验一致性。
+  Source change not live: rebuild `_worker.js` before pushing.
+- **直链打不开**：图片可能已软删除进回收站（直链停用 404），
+  恢复或重新上传。Dead direct URL: the image may be soft-deleted.
 
 ## 已知限制 / Limitations
 

@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="675" viewBox="0 0 1200 675" role="img" aria-label="ImgBed gallery demo with fictional data">
+  <rect width="1200" height="675" fill="#f4f7f5"/>
+  <rect x="60" y="48" width="1080" height="72" rx="18" fill="#ffffff"/>
+  <text x="92" y="94" font-family="sans-serif" font-size="30" font-weight="700" fill="#17352a">ImgBed · 私人图床</text>
+  <text x="900" y="94" font-family="sans-serif" font-size="20" fill="#5b7568">DEMO DATA</text>
+  <g font-family="sans-serif" font-size="18" fill="#31584a">
+    <rect x="60" y="150" width="255" height="200" rx="16" fill="#cfe8d8"/><text x="82" y="385">demo-photo-01.webp</text>
+    <rect x="345" y="150" width="255" height="200" rx="16" fill="#f6ddae"/><text x="367" y="385">demo-photo-02.webp</text>
+    <rect x="630" y="150" width="255" height="200" rx="16" fill="#c9dcf2"/><text x="652" y="385">demo-photo-03.webp</text>
+    <rect x="915" y="150" width="225" height="200" rx="16" fill="#f2c9c9"/><text x="937" y="385">demo-photo-04.webp</text>
+    <rect x="60" y="430" width="255" height="150" rx="16" fill="#e3d7f2"/><text x="82" y="615">demo-photo-05.webp</text>
+    <rect x="345" y="430" width="255" height="150" rx="16" fill="#cfe8d8"/><text x="367" y="615">demo-photo-06.webp</text>
+    <rect x="630" y="430" width="255" height="150" rx="16" fill="#f6ddae"/><text x="652" y="615">demo-photo-07.webp</text>
+    <rect x="915" y="430" width="225" height="150" rx="16" fill="#c9dcf2"/><text x="937" y="615">demo-photo-08.webp</text>
+  </g>
+</svg>
